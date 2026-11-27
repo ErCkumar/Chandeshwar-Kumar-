@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saving Target Tracker</title>
+<style>
+:root{--bg:#0b1220;--card:#161f2f;--deep:#0d1524;--line:#27374f;--text:#e6edf7;--muted:#8fa2bb;--blue:#3b82f6}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(900px 420px at 50% -120px,#17293f,transparent),var(--bg);color:var(--text);padding:22px 14px 70px;min-height:100vh}
+.wrap{max-width:780px;margin:0 auto}
+header{text-align:center;margin-bottom:20px}
+header h1{font-size:1.45rem}
+header p{color:var(--muted);font-size:.85rem;margin-top:5px}
+.dash{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.dbox .lbl{font-size:.68rem;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.dbox .val{font-size:1.02rem;font-weight:800;margin-top:5px;word-break:break-word}
+.green{color:#4ade80}.blue{color:#60a5fa}
+.allbar{height:10px;background:var(--deep);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:12px 0 26px}
+.allbar>i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:width .45s}
+#goalForm{display:grid;grid-template-columns:1fr 1fr;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:18px}
+#goalForm .full{grid-column:1/-1}
+input{width:100%;background:var(--deep);border:1px solid var(--line);color:var(--text);padding:11px 12px;border-radius:10px;font-size:.93rem}
+input::placeholder{color:#64748b}
+input:focus{outline:2px solid rgba(59,130,246,.3);border-color:var(--blue)}
+button{border:none;cursor:pointer;border-radius:10px;font-weight:700;font-size:.9rem}
+.primary{grid-column:1/-1;padding:12px;background:linear-gradient(180deg,#22c55e,#15a34a);color:#052310}
+.primary:hover{filter:brightness(1.07)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.gname{font-weight:800;font-size:1.04rem;line-height:1.3}
+.gmeta{color:var(--muted);font-size:.78rem;margin-top:3px}
+.xbtn{background:transparent;color:#f87171;font-size:1rem;padding:2px 6px;border-radius:8px}
+.xbtn:hover{background:#f8717122}
+.mbar{height:12px;border-radius:99px;background:var(--deep);border:1px solid var(--line);overflow:hidden;margin:13px 0 7px}
+.mbar>i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#4ade80);transition:width .45s}
+.amounts{display:flex;justify-content:space-between;font-size:.8rem;color:#cbd5e1}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.pill{background:var(--deep);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:.76rem;color:#cbd5e1}
+.pill b{color:#4ade80}
+.st{font-weight:800}
+.st.ok{color:#4ade80}.st.warn{color:#fbbf24}.st.bad{color:#f87171}.st.done{color:#60a5fa}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1}
+.add button{background:var(--blue);color:#fff;padding:0 18px}
+.add button:hover{filter:brightness(1.1)}
+details{margin-top:11px}
+summary{font-size:.76rem;color:var(--muted);cursor:pointer;outline:none}
+summary:hover{color:#cbd5e1}
+.hist{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
+.hrow{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.78rem;padding:6px 0;border-bottom:1px dashed #1e2b40}
+.hrow:last-child{border-bottom:none}
+.hrow .d{color:var(--muted)}
+.hrow .a{font-weight:700;color:#86efac;margin-left:auto}
+.hrow .rm{background:transparent;color:#f87171;font-size:.85rem;padding:0 5px}
+.empty{text-align:center;color:var(--muted);padding:44px 14px;border:1px dashed var(--line);border-radius:16px;font-size:.9rem;line-height:1.7}
+.foot{display:flex;justify-content:center;gap:10px;margin-top:26px;flex-wrap:wrap}
+.ghost{background:var(--card);border:1px solid var(--line);color:#cbd5e1;padding:10px 16px}
+.ghost:hover{background:#1d2a3f}
+@media(max-width:520px){#goalForm{grid-template-columns:1fr}.dash{grid-template-columns:1fr 1fr}.dash .dbox:nth-child(3){grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💰 Saving Target Tracker</h1>
+    <p>Target set karein, paise jama karte jaayein — app batayega har mahina kitna bachana hai</p>
+  </header>
+
+  <div class="dash" id="dash"></div>
+  <div class="allbar"><i id="allbar" style="width:0%"></i></div>
+
+  <form id="goalForm">
+    <input id="gName" class="full" placeholder="Goal ka naam (jaise: Bike, Goa Trip, Emergency Fund)" required>
+    <input id="gAmount" type="number" min="1" step="1" placeholder="Target amount (₹)" required>
+    <input id="gDate" type="date" required>
+    <button class="primary" type="submit">＋ Naya Goal Add Karein</button>
+  </form>
+
+  <div id="goals"></div>
+
+  <div class="foot">
+    <button class="ghost" onclick="exportCSV()">⬇ CSV Export</button>
+    <button class="ghost" onclick="resetAll()">🗑 Sab delete karein</button>
+  </div>
+</div>
+
+<script>
+const KEY="savings_goals_v2";
+let goals=load();
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(d)?d:[];}catch(e){return[];}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(goals));}catch(e){alert("Data save nahi ho paaya.");}}
+
+const fmt=n=>"₹"+Math.round(Number(n)||0).toLocaleString("en-IN");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const dayDiff=(a,b)=>Math.round((b-a)/86400000);
+const savedOf=g=>(g.deposits||[]).reduce((s,d)=>s+(Number(d.amount)||0),0);
+
+function D(s){const d=new Date(String(s)+"T00:00:00");return isNaN(d.getTime())?null:d;}
+function todayD(){const t=new Date();t.setHours(0,0,0,0);return t;}
+function iso(t){return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");}
+function fd(s){const d=D(s);return d?d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):s;}
+
+document.getElementById("gDate").min=iso(todayD());
+
+document.getElementById("goalForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=document.getElementById("gName").value.trim();
+  const target=Number(document.getElementById("gAmount").value);
+  const date=document.getElementById("gDate").value;
+  if(!name)return alert("Goal ka naam likhiye");
+  if(!(target>0))return alert("Target amount 0 se zyada honi chahiye");
+  if(!date)return alert("Deadline date chuniye");
+  if(D(date)<todayD())return alert("Deadline aaj ya uske baad ki honi chahiye");
+  goals.push({
+    id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"g"+Date.now()+Math.floor(Math.random()*9999),
+    name,target,deadline:date,createdAt:iso(todayD()),deposits:[]
+  });
+  save();e.target.reset();document.getElementById("gDate").min=iso(todayD());render();
+});
+
+function addMoney(id){
+  const el=document.getElementById("money-"+id);
+  const amt=Number(el.value);
+  if(!(amt>0))return alert("Jama karne ke liye amount daaliye (0 se zyada)");
+  const g=goals.find(x=>x.id===id);if(!g)return;
+  g.deposits=g.deposits||[];
+  g.deposits.push({id:"d"+Date.now()+Math.floor(Math.random()*999),date:iso(todayD()),amount:amt});
+  save();render();
+}
+function delDeposit(gid,did){
+  const g=goals.find(x=>x.id===gid);if(!g)return;
+  g.deposits=(g.deposits||[]).filter(d=>d.id!==did);
+  save();render();
+}
+function delGoal(id){
+  if(!confirm("Yeh goal delete karein? Iske saare jama bhi hat jaayenge."))return;
+  goals=goals.filter(x=>x.id!==id);save();render();
+}
+function resetAll(){
+  if(!confirm("Saare goals aur jama delete ho jaayenge. Pakka?"))return;
+  goals=[];save();render();
+}
+
+function render(){
+  const dash=document.getElementById("dash");
+  const totalTarget=goals.reduce((s,g)=>s+Number(g.target||0),0);
+  const totalSaved=goals.reduce((s,g)=>s+savedOf(g),0);
+  const overall=totalTarget>0?Math.min(100,totalSaved/totalTarget*100):0;
+  dash.innerHTML=`
+    <div class="dbox"><div class="lbl">Total Target</div><div class="val">${fmt(totalTarget)}</div></div>
+    <div class="dbox"><div class="lbl">Total Jama</div><div class="val green">${fmt(totalSaved)}</div></div>
+    <div class="dbox"><div class="lbl">Bacha Hua</div><div class="val blue">${fmt(Math.max(0,totalTarget-totalSaved))}</div></div>`;
+  document.getElementById("allbar").style.width=overall+"%";
+
+  const box=document.getElementById("goals");
+  if(goals.length===0){
+    box.innerHTML='<div class="empty">Abhi koi goal nahi hai.<br>Upar form se apna pehla saving target add karein 👆</div>';
+    return;
+  }
+
+  const today=todayD();
+  box.innerHTML=goals.map(g=>{
+    const saved=savedOf(g);
+    const target=Number(g.target)||0;
+    const remaining=Math.max(0,target-saved);
+    const pct=target>0?Math.min(100,saved/target*100):0;
+    const dl=D(g.deadline);
+    const daysLeft=dl?dayDiff(today,dl):0;
+    const monthsLeft=Math.max(daysLeft/30.44,1/30);
+    const perMonth=remaining>0?remaining/monthsLeft:0;
+
+    let status,cls;
+    if(remaining<=0){status="🎉 Target poora ho gaya!";cls="done";}
+    else if(daysLeft<0){status="⏰ Deadline nikal gayi";cls="bad";}
+    else{
+      const created=D(g.createdAt)||today;
+      const totalDays=Math.max(1,dayDiff(created,dl));
+      const elapsed=Math.max(0,dayDiff(created,today));
+      const expected=target*(elapsed/totalDays);
+      if(saved>=expected){status="✅ Track par ho";cls="ok";}
+      else{status="⚠️ Thoda peeche ho";cls="warn";}
+    }
+
+    const hist=(g.deposits||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(d=>`
+      <div class="hrow">
+        <span class="d">${fd(d.date)}</span>
+        <span class="a">+${fmt(d.amount)}</span>
+        <button class="rm" onclick="delDeposit('${g.id}','${d.id}')">✕</button>
+      </div>`).join("");
+
+    return `
+      <div class="card">
+        <div class="top">
+          <div>
+            <div class="gname">${esc(g.name)}</div>
+            <div class="gmeta">Target ${fmt(target)} • ${fd(g.deadline)} (${daysLeft>=0?daysLeft+" din baaki":"deadline beeti"})</div>
+          </div>
+          <button class="xbtn" onclick="delGoal('${g.id}')">✕</button>
+        </div>
+        <div class="mbar"><i style="width:${pct}%"></i></div>
+        <div class="amounts">
+          <span>${fmt(saved)} jama</span>
+          <span>${Math.round(pct)}%</span>
+          <span>${fmt(remaining)} baaki</span>
+        </div>
+        <div class="pills">
+          ${remaining>0?`<span class="pill">Bachana hai: <b>${fmt(perMonth)}/mahina</b></span>`:""}
+          <span class="st ${cls}">${status}</span>
+        </div>
+        <div class="add">
+          <input id="money-${g.id}" type="number" min="1" placeholder="Paise jama karein (₹)">
+          <button onclick="addMoney('${g.id}')">+ Add</button>
+        </div>
+        ${hist?`<details><summary>Jama history (${g.deposits.length})</summary><div class="hist">${hist}</div></details>`:""}
+      </div>`;
+  }).join("");
+}
+
+function exportCSV(){
+  if(goals.length===0)return alert("Export karne ke liye koi goal nahi hai");
+  const rows=[["Goal","Target","Deadline","Total Jama","Bacha Hua","Jama Date","Jama Amount"]];
+  goals.forEach(g=>{
+    const deps=(g.deposits||[]);
+    if(deps.length===0){
+      rows.push([g.name,g.target,g.deadline,savedOf(g),Math.max(0,g.target-savedOf(g)),"",""]);
+    }else{
+      deps.forEach(d=>{
+        rows.push([g.name,g.target,g.deadline,savedOf(g),Math.max(0,g.target-savedOf(g)),d.date,d.amount]);
+      });
+    }
+  });
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="savings-report.csv";
+  a.click();URL.revokeObjectURL(a.href);
+}
+
+render();
+</script>
+</body>
+</html>
